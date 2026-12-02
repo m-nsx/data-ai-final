@@ -1,0 +1,113 @@
+{
+  "name": "roomverse",
+  "productName": "Roomverse",
+  "version": "0.1.0",
+  "description": "Serverless, peer-to-peer 3D rooms for your interests. Passcode-protected and cached by visitors (Solidary Cache).",
+  "type": "module",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "RV_DEV=1 electron .",
+    "test": "node --test test/*.test.mjs",
+    "demo": "node scripts/demo-swarm.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "hyperdht": "^6.20.0",
+    "hyperswarm": "^4.8.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "electron": "^42.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "tar": ">=8.0.2",
+    "app-builder-lib": {
+      "minimatch": ">=11.0.8"
+    },
+    "@electron/universal": {
+      "minimatch": ">=11.0.8"
+    }
+  },
+  "author": "Roomverse",
+  "homepage": "https://example.invalid/roomverse",
+  "build": {
+    "appId": "app.roomverse.desktop",
+    "productName": "Roomverse",
+    "copyright": "MIT",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "node_modules/**/*",
+      "!node_modules/**/{test,tests,docs,*.md,*.map}",
+      "!node_modules/three/src/**",
+      "node_modules/three/examples/jsm/**/*"
+    ],
+    "onNodeModuleFile": "./scripts/include-three-examples.cjs",
+    "asarUnpack": [
+      "**/*.node",
+      "**/prebuilds/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "protocols": [
+      {
+        "name": "Roomverse room link",
+        "schemes": [
+          "roomverse"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.social-networking",
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network",
+      "icon": "assets/icon.png",
+      "mimeTypes": [
+        "x-scheme-handler/roomverse"
+      ]
+    }
+  }
+}

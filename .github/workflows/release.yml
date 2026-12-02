@@ -1,0 +1,20 @@
+# Builds installers on Windows, macOS and Linux when you push a tag like v0.1.0.
+name: release
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, macos-latest, ubuntu-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install
+      - run: npm test
+      - run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: roomverse-${{ matrix.os }}, path: dist/* }

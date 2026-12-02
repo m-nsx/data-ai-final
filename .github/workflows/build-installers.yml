@@ -1,0 +1,72 @@
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build on ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            platform: win
+            files: dist/*.exe
+          - name: Linux x64
+            os: ubuntu-latest
+            platform: linux
+            files: |
+              dist/*.AppImage
+              dist/*.deb
+          - name: macOS x64 and arm64
+            os: macos-latest
+            platform: mac
+            files: dist/*.dmg
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Package Windows and Linux installers
+        if: matrix.platform != 'mac'
+        run: npm run dist:${{ matrix.platform }}
+      - name: Package macOS installers
+        if: matrix.platform == 'mac'
+        run: npm run dist:mac -- --x64 --arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roomverse-${{ matrix.platform }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: roomverse-*
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
