@@ -225,7 +225,7 @@ export class World {
     const root = new THREE.Group(); root.userData.id = id
     const entry = { id, props: p, root, interact: null, dispose: null, cancelled: false }
     const type = str(p.type, 12)
-    const builders = { prim: this._prim, light: this._light, text: this._text, frame: this._frame, model: this._model, link: this._link, speaker: this._speaker, note: this._note }
+    const builders = { prim: this._prim, light: this._light, text: this._text, frame: this._buildFrame, model: this._model, link: this._link, speaker: this._speaker, note: this._note }
     const b = builders[type]
     if (!b) return
     b.call(this, entry, p)
@@ -289,7 +289,7 @@ export class World {
     e.media = { assetId: id, state: 'idle', playing: false, audio: null }
   }
 
-  _frame(e, p) {
+  _buildFrame(e, p) {
     const sx = 1, sy = 1
     const border = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.06, 0.05), new THREE.MeshStandardMaterial({ color: hex(p.border, '#15171f'), roughness: 0.4 }))
     border.position.z = -0.03; border.castShadow = true
